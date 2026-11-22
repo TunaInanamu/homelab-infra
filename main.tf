@@ -8,7 +8,7 @@ terraform {
 }
 
 resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
-  name        = "terraform-provider-proxmox-ubuntu-vm"
+  name        = "proxmox-ubuntu-vm"
   description = "Managed by Terraform"
   tags        = ["terraform", "ubuntu"]
 
@@ -22,12 +22,6 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   # if agent is not enabled, the VM may not be able to shutdown properly, and may need to be forced off
   stop_on_destroy = true
 
-  startup {
-    order      = "3"
-    up_delay   = "60"
-    down_delay = "60"
-  }
-
   cpu {
     cores = 2
     type  = "x86-64-v2-AES" # recommended for modern CPUs
@@ -40,7 +34,6 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
   disk {
     datastore_id = "local-lvm"
-    import_from  = proxmox_download_file.latest_ubuntu_24_noble_qcow2_img.id
     interface    = "scsi0"
   }
 
@@ -54,7 +47,8 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
     ip_config {
       ipv4 {
-        address = "dhcp"
+        address = "192.168.101.99/24"
+        gateway = "192.168.101.1"
       }
     }
 
@@ -64,15 +58,10 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
     }
   }
 
-}
+  clone {
+    vm_id = 9000
+  }
 
+  serial_device {}
 
-
-resource "proxmox_download_file" "latest_ubuntu_24_noble_qcow2_img" {
-  content_type = "import"
-  datastore_id = "local"
-  node_name    = "pve"
-  url          = "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
-  # need to rename the file to *.qcow2 to indicate the actual file format for import
-  file_name = "noble-server-cloudimg-amd64.qcow2"
 }
