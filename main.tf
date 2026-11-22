@@ -8,12 +8,14 @@ terraform {
 }
 
 resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
-  name        = "proxmox-ubuntu-vm"
+  name        = format("tf-ubuntu-%02d", count.index + 1)
   description = "Managed by Terraform"
   tags        = ["terraform", "ubuntu"]
 
   node_name = "pve"
-  vm_id     = 4321
+  vm_id     = 102 + count.index
+
+  count = var.VMs
 
   agent {
     # read 'Qemu guest agent' section, change to true only when ready
@@ -35,6 +37,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   disk {
     datastore_id = "local-lvm"
     interface    = "scsi0"
+    size         = "20G"
   }
 
   network_device {
@@ -47,7 +50,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
 
     ip_config {
       ipv4 {
-        address = "192.168.101.99/24"
+        address = "${cidrhost("192.168.101.0/24", count.index + 90)}/24"
         gateway = "192.168.101.1"
       }
     }
