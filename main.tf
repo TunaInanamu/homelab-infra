@@ -30,8 +30,8 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   }
 
   memory {
-    dedicated = 2048
-    floating  = 2048 # set equal to dedicated to enable ballooning
+    dedicated = 4096
+    floating  = 4096 # set equal to dedicated to enable ballooning
   }
 
   disk {
