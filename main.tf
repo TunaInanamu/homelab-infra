@@ -37,7 +37,7 @@ resource "proxmox_virtual_environment_vm" "ubuntu_vm" {
   disk {
     datastore_id = "local-lvm"
     interface    = "scsi0"
-    size         = "20G"
+    size         = "20"
   }
 
   network_device {
